@@ -1,0 +1,30 @@
+# Docker Compose para produção
+# Use: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up
+
+services:
+  app:
+    build:
+      target: production
+    environment:
+      - NODE_ENV=production
+    volumes: [] # Remove bind mounts para produção
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    # Healthcheck para produção
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:3000/health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  db:
+    restart: unless-stopped
+    # Para produção, considere usar um banco gerenciado
+    # e remover este serviço
+
+  # Remove prisma-studio em produção
+  prisma-studio:
+    profiles:
+      - disabled

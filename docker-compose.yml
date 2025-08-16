@@ -1,0 +1,76 @@
+services:
+  app:
+    build:
+      context: .
+      target: development
+    entrypoint: ['/bin/sh', '.docker/entrypoint.sh']
+    container_name: tribu3a-api
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+      - '5555:5555'
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/generated
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/tribu3a?schema=public
+      - CHOKIDAR_USEPOLLING=true
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - tribu3a-network
+
+  db:
+    image: postgres:15-alpine
+    container_name: tribu3a-db
+    restart: unless-stopped
+    tty: true
+    ports:
+      - '5432:5432'
+    volumes:
+      - .docker/dbdata:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=tribu3a
+      - POSTGRES_USER=postgres
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d tribu3a']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - tribu3a-network
+
+  # Prisma Studio (opcional, para visualizar dados)
+  prisma-studio:
+    build:
+      context: .
+      target: development
+    container_name: tribu3a-studio
+    restart: unless-stopped
+    ports:
+      - '5555:5555'
+    volumes:
+      - .:/home/node/app
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/tribu3a?schema=public
+    command: npx prisma studio --hostname 0.0.0.0
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - tribu3a-network
+    profiles:
+      - studio
+
+networks:
+  tribu3a-network:
+    driver: bridge
+
+volumes:
+  node_modules:
+  generated:

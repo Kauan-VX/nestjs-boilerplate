@@ -1,0 +1,61 @@
+# Dependências
+node_modules
+npm-debug.log*
+
+# Arquivos de build
+dist
+build
+
+# Arquivos de teste
+coverage
+.nyc_output
+
+# Prisma gerado
+generated
+
+# Logs
+logs
+*.log
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Environment variables
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# IDEs
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Git
+.git
+.gitignore
+
+# Documentação
+README.md
+docs
+
+# Database data
+.docker/dbdata
+
+# Temporary files
+tmp
+temp

@@ -1,0 +1,31 @@
+# Docker Compose override para desenvolvimento local
+# Este arquivo é automaticamente usado quando você executa docker-compose up
+
+services:
+  app:
+    build:
+      target: development
+    environment:
+      - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
+    volumes:
+      # Bind mounts para hot-reload
+      - .:/home/node/app:cached
+      # Volumes nomeados para cache
+      - node_modules:/home/node/app/node_modules
+      - generated:/home/node/app/generated
+    # Ports para debug
+    ports:
+      - '3000:3000'
+      - '9229:9229' # Debug port
+
+  # Remove o serviço prisma-studio do docker-compose principal
+  # para usar apenas quando necessário
+  prisma-studio:
+    profiles:
+      - studio
+
+volumes:
+  node_modules:
+  generated:
